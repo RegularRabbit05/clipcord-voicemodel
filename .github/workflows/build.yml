@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       keywords:
-        description: 'Comma-separated phrases (e.g. HEY JARVIS, TURN ON LIGHTS)'
+        description: 'Comma-separated phrases'
         required: false
-        default: 'HEY JARVIS, COMPUTER WAKE UP'
+        default: 'CLIPCORD, CLIP THAT, CLIP THIS, MEDAL CLIP THAT, CLIPCORD CLIP THAT'
         type: string
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
           RAW_KEYWORDS: ${{ inputs.keywords }}
         run: |
           python3 -m venv .venv
-          .venv/bin/pip install --quiet sherpa-onnx
+          .venv/bin/pip install --quiet sherpa-onnx click sentencepiece pypinyin
           python3 -c '
           import os
           lines = [k.strip().upper() for k in os.environ["RAW_KEYWORDS"].split(",") if k.strip()]
