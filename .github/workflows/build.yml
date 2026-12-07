@@ -4,6 +4,12 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      keywords:
+        description: 'Comma-separated phrases (e.g. HEY JARVIS, TURN ON LIGHTS)'
+        required: false
+        default: 'HEY JARVIS, COMPUTER WAKE UP'
+        type: string
 
 jobs:
   build-and-push:
@@ -15,6 +21,26 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Generate model/keywords.txt
+        if: ${{ inputs.keywords != '' }}
+        env:
+          RAW_KEYWORDS: ${{ inputs.keywords }}
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet sherpa-onnx
+          python3 -c '
+          import os
+          lines = [k.strip().upper() for k in os.environ["RAW_KEYWORDS"].split(",") if k.strip()]
+          with open("raw_keywords.txt", "w") as f:
+              f.write("\n".join(lines) + "\n")
+          '
+          .venv/bin/sherpa-onnx-cli text2token \
+            --tokens ./model/tokens.txt \
+            --tokens-type bpe \
+            --bpe-model ./model/bpe.model \
+            raw_keywords.txt ./model/keywords.txt
+          rm -rf .venv raw_keywords.txt
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
